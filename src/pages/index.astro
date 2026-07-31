@@ -9,6 +9,8 @@ import { getAllGames } from '../lib/games';
 export const prerender = true;
 
 const games = await getAllGames(getDatabase());
+const categoryCount = new Set(games.map((game) => game.category?.name).filter((name): name is string => name !== undefined)).size;
+const publisherCount = new Set(games.map((game) => game.publisher?.name).filter((name): name is string => name !== undefined)).size;
 ---
 
 <Layout title="Tailspin Toys - Crowdfunding your new favorite game!">
@@ -17,6 +19,24 @@ const games = await getAllGames(getDatabase());
       title="Welcome to Tailspin Toys"
       subtitle="Find your next game! And maybe even back one! Explore our collection!"
     />
+
+    <section class="mb-8 rounded-2xl border border-slate-700 bg-slate-900/50 p-5" data-testid="catalog-summary">
+      <h2 class="text-xl font-semibold text-slate-100 mb-4">Catalog Summary</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <article class="rounded-xl border border-slate-700 bg-slate-800/80 p-4" data-testid="catalog-summary-total-games">
+          <p class="text-sm text-slate-400">Total games</p>
+          <p class="mt-1 text-2xl font-semibold text-slate-100">{games.length}</p>
+        </article>
+        <article class="rounded-xl border border-slate-700 bg-slate-800/80 p-4" data-testid="catalog-summary-categories">
+          <p class="text-sm text-slate-400">Categories</p>
+          <p class="mt-1 text-2xl font-semibold text-slate-100">{categoryCount}</p>
+        </article>
+        <article class="rounded-xl border border-slate-700 bg-slate-800/80 p-4" data-testid="catalog-summary-publishers">
+          <p class="text-sm text-slate-400">Publishers</p>
+          <p class="mt-1 text-2xl font-semibold text-slate-100">{publisherCount}</p>
+        </article>
+      </div>
+    </section>
 
     <div>
       <div class="mb-6">

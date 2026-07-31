@@ -36,6 +36,7 @@ npm run dev
 `predev` migrates and seeds the local database first. Then navigate to the [website](http://localhost:4321) to see the site!
 
 On the home page, use the title search box to quickly filter the featured game cards.
+The home page also includes a catalog summary showing total games, categories, and publishers.
 
 To preview a production build instead:
 
