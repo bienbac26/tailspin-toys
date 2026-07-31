@@ -24,4 +24,11 @@ test.describe('Home Page', () => {
     // Check that the welcome message is present using more specific locator
     await expect(page.getByText('Find your next game! And maybe even back one! Explore our collection!')).toBeVisible();
   });
+
+  test('should display a catalog summary with key counts', async ({ page }) => {
+    await expect(page.getByTestId('catalog-summary')).toBeVisible();
+    await expect(page.getByTestId('catalog-summary-total-games')).toContainText('Total games');
+    await expect(page.getByTestId('catalog-summary-categories')).toContainText('Categories');
+    await expect(page.getByTestId('catalog-summary-publishers')).toContainText('Publishers');
+  });
 });
