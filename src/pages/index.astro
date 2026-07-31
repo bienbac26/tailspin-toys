@@ -19,15 +19,77 @@ const games = await getAllGames(getDatabase());
     />
 
     <div>
+      <div class="mb-6">
+        <label for="title-search" class="block text-sm font-medium text-slate-200 mb-2">Search games by title</label>
+        <input
+          id="title-search"
+          type="search"
+          placeholder="Search titles..."
+          class="w-full rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-3 text-slate-100 placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+          data-testid="title-search-input"
+          autocomplete="off"
+        />
+        <p class="mt-2 text-sm text-slate-400" data-testid="title-search-status" role="status" aria-live="polite"></p>
+      </div>
+
       <h2 class="text-2xl font-medium mb-6 text-slate-100">Featured Games</h2>
 
       {games.length === 0 ? (
         <EmptyState text="No games available at the moment." />
       ) : (
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="games-grid">
-          {games.map((game) => <GameCard game={game} />)}
-        </div>
+        <>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="games-grid">
+            {games.map((game) => <GameCard game={game} />)}
+          </div>
+          <p class="hidden mt-6 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-slate-200" data-testid="title-search-empty">
+            No games matched your search.
+          </p>
+        </>
       )}
     </div>
   </div>
 </Layout>
+
+<script>
+  const searchInput = document.querySelector('[data-testid="title-search-input"]');
+  const searchStatus = document.querySelector('[data-testid="title-search-status"]');
+  const emptyState = document.querySelector('[data-testid="title-search-empty"]');
+  const gameCards = Array.from(document.querySelectorAll('[data-testid="game-card"]'));
+
+  const normalize = (value: string) => value.trim().toLowerCase();
+  const totalGames = gameCards.length;
+
+  const updateSearch = () => {
+    if (!(searchInput instanceof HTMLInputElement)) return;
+
+    const query = normalize(searchInput.value);
+    let visibleCount = 0;
+
+    gameCards.forEach((card) => {
+      const title = normalize(card.getAttribute('data-game-title') ?? '');
+      const isMatch = title.includes(query);
+
+      card.classList.toggle('hidden', !isMatch);
+      card.setAttribute('aria-hidden', String(!isMatch));
+
+      if (isMatch) {
+        visibleCount += 1;
+      }
+    });
+
+    if (searchStatus) {
+      searchStatus.textContent = query.length === 0
+        ? `Showing all ${totalGames} games.`
+        : `Showing ${visibleCount} of ${totalGames} games.`;
+    }
+
+    if (emptyState) {
+      emptyState.classList.toggle('hidden', query.length === 0 || visibleCount > 0);
+    }
+  };
+
+  if (searchInput instanceof HTMLInputElement) {
+    searchInput.addEventListener('input', updateSearch);
+    updateSearch();
+  }
+</script>
