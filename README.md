@@ -35,6 +35,8 @@ npm run dev
 
 `predev` migrates and seeds the local database first. Then navigate to the [website](http://localhost:4321) to see the site!
 
+On the home page, use the title search box to quickly filter the featured game cards.
+
 To preview a production build instead:
 
 ```bash

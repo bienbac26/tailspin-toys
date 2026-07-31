@@ -24,6 +24,47 @@ test.describe('Game Listing and Navigation', () => {
     });
   });
 
+  test('should filter games by title from the search input', async ({ page }) => {
+    await test.step('Navigate to homepage and read an existing game title', async () => {
+      await page.goto('/');
+      await expect(page.getByTestId('games-grid')).toBeVisible();
+    });
+
+    const firstTitle = (await page.getByTestId('game-card').first().getAttribute('data-game-title')) ?? '';
+    const query = firstTitle.toLowerCase();
+    expect(query).not.toBe('');
+
+    await test.step('Search by title and verify matching cards remain', async () => {
+      await page.getByTestId('title-search-input').fill(query);
+      await expect(page.getByTestId('title-search-empty')).toBeHidden();
+      await expect(page.getByTestId('title-search-status')).toContainText('Showing');
+    });
+
+    await test.step('Ensure all visible cards include the search query', async () => {
+      const visibleCards = page.locator('[data-testid="game-card"]:visible');
+      const visibleCount = await visibleCards.count();
+      expect(visibleCount).toBeGreaterThan(0);
+
+      const titles = await visibleCards.locator('[data-testid="game-title"]').allTextContents();
+      for (const title of titles) {
+        expect(title.toLowerCase()).toContain(query);
+      }
+    });
+  });
+
+  test('should show empty search state when no titles match', async ({ page }) => {
+    await test.step('Navigate to homepage and run a non-matching search', async () => {
+      await page.goto('/');
+      await page.getByTestId('title-search-input').fill('nonexistent-game-title-query');
+    });
+
+    await test.step('Verify no cards remain and empty search state appears', async () => {
+      await expect(page.locator('[data-testid="game-card"]:visible')).toHaveCount(0);
+      await expect(page.getByTestId('title-search-empty')).toBeVisible();
+      await expect(page.getByTestId('title-search-status')).toContainText('Showing 0');
+    });
+  });
+
   test('should navigate to correct game details page when clicking on a game', async ({ page }) => {
     let gameId: string | null;
     let gameTitle: string | null;
